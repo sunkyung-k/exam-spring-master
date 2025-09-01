@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.exam.springs.account.mapper.AccountMapper">
+
+    <!-- 계좌 목록 -->
+    <select id="getAccountList" parameterType="kr.exam.springs.common.page.PageVO"
+            resultType="kr.exam.springs.account.vo.Account">
+		SELECT acc_id, 
+				acc_number, 
+				owner_id, 
+				balance,
+				create_date,
+				update_date, 
+				use_yn
+		FROM accounts
+		ORDER BY acc_id DESC
+		LIMIT #{offset}, #{size}
+    </select>
+
+    <!-- 계좌 상세 -->
+    <select id="getAccount" parameterType="int" 
+            resultType="kr.exam.springs.account.vo.Account">
+		SELECT acc_id,
+				acc_number, 
+				owner_id, 
+				balance, 
+				update_date, 
+				use_yn
+		FROM accounts
+		WHERE acc_id = #{accId}
+    </select>
+    
+    <!-- 계좌 상세 (개설일 포함) -->
+    <select id="getAccountDetail" parameterType="int" 
+        resultType="kr.exam.springs.account.vo.Account">
+		SELECT acc_id,
+		       acc_number,
+		       owner_id,
+		       balance,
+		       create_date,   <!-- 상세 전용 -->
+		       update_date,
+		       use_yn
+		FROM accounts
+		WHERE acc_id = #{accId}
+	</select>
+	    
+    <!-- 계좌 수정 -->
+	<update id="updateAccount" parameterType="kr.exam.springs.account.vo.Account">
+	    UPDATE accounts
+	    SET balance = #{balance},
+	        use_yn = #{useYn},
+	        update_date = NOW() <!-- 수정일자 자동 반영 -->
+	    WHERE acc_id = #{accId}
+	</update>
+	
+	<!-- 계좌 전체 개수 -->
+	<select id="getAccountCount" resultType="int">
+	    SELECT COUNT(*) FROM accounts
+	</select>
+
+</mapper>

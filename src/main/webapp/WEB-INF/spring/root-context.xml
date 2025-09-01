@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:mybatis-spring="http://mybatis.org/schema/mybatis-spring"
+       xsi:schemaLocation="
+          http://www.springframework.org/schema/beans 
+          https://www.springframework.org/schema/beans/spring-beans.xsd
+          http://www.springframework.org/schema/context 
+          https://www.springframework.org/schema/context/spring-context.xsd
+          http://mybatis.org/schema/mybatis-spring 
+          https://mybatis.org/dtd/mybatis-spring-1.2.xsd">
+
+    <!-- =========================
+         DB Properties 로드
+    ========================== -->
+    <context:property-placeholder location="classpath:configuration/db.properties"/>
+
+    <!-- =========================
+         DataSource (HikariCP)
+    ========================== -->
+    <bean id="dataSource" class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+        <property name="driverClassName" value="${database.driver}"/>
+        <property name="jdbcUrl" value="${database.url}"/>
+        <property name="username" value="${database.username}"/>
+        <property name="password" value="${database.password}"/>
+        <!-- 옵션: 성능 최적화 -->
+        <property name="maximumPoolSize" value="10"/>
+        <property name="minimumIdle" value="2"/>
+        <property name="idleTimeout" value="30000"/>
+    </bean>
+
+    <!-- =========================
+         MyBatis SqlSessionFactory
+    ========================== -->
+    <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="dataSource"/>
+        <!-- mybatis 설정파일 -->
+        <property name="configLocation" value="classpath:mybatis-config.xml"/>
+        <!-- 모든 Mapper XML 자동 인식 -->
+        <property name="mapperLocations" value="classpath:sql/**/*.xml"/>
+    </bean>
+
+    <!-- =========================
+         MyBatis SqlSessionTemplate
+    ========================== -->
+    <bean id="sqlSessionTemplate" class="org.mybatis.spring.SqlSessionTemplate">
+        <constructor-arg index="0" ref="sqlSessionFactory"/>
+    </bean>
+
+    <!-- =========================
+         Mapper 스캔 (인터페이스)
+    ========================== -->
+    <bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+        <property name="basePackage" value="kr.exam.springs"/>
+        <property name="sqlSessionFactoryBeanName" value="sqlSessionFactory"/>
+    </bean>
+
+</beans>

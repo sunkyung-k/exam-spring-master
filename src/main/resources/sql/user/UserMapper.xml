@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.exam.springs.user.mapper.UserMapper">
+
+    <!-- 로그인 -->
+    <select id="login" parameterType="kr.exam.springs.user.vo.User" resultType="kr.exam.springs.user.vo.User">
+        SELECT user_id, user_name, passwd, birth, phone, email
+        FROM users
+        WHERE user_id = #{userId}
+          AND passwd = #{passwd}
+    </select>
+
+</mapper>
